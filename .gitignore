@@ -1,0 +1,12 @@
+!.gitignore
+.DS_Store
+.env
+.env.*
+!.env.example
+firebase-config.js
+firebase-config.json
+*-firebase-adminsdk-*.json
+service-account*.json
+.firebase/
+firebase-debug*.log
+node_modules/

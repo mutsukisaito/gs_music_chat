@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>music chat</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://unpkg.com/tone"></script>
+</head>
+
+<body>
+    <header>
+        <h1>リズムチャット</h1>
+        <div class="account-controls">
+            <p class="account-name" hidden></p>
+            <button type="button" id="googleSignIn" hidden>Googleでログイン</button>
+            <button type="button" id="googleSignOut" hidden>ログアウト</button>
+        </div>
+    </header>
+    <div class="chat-shell">
+        <main class="chat-feed" aria-live="polite">
+            <div id="chat-area">
+                <p id="cloudStatus" role="status" hidden></p>
+                <p id="emptyRhythms" hidden>録音を始めよう</p>
+                <ul id="chat-list"></ul>
+            </div>
+        </main>
+        <div class="chat-composer">
+            <div class="idle-controls">
+                <button type="button" id="startRecBtn">録音開始</button>
+                <button type="button" id="practiceBtn" class="rhythm-pad">
+                    <i class="fa-solid fa-drum" aria-hidden="true"></i>練習
+                </button>
+                <button type="button" id="scaleBtn" aria-controls="scalePicker" aria-expanded="false"
+                    aria-labelledby="scaleTitle selectedNote">
+                    <i class="fa-solid fa-music" aria-hidden="true"></i>
+                    <span id="selectedNote">ド</span>
+                </button>
+            </div>
+            <div class="scale-picker" id="scalePicker" role="group" aria-labelledby="scaleTitle" hidden>
+                <div class="scale-heading">
+                    <span id="scaleTitle">音を選ぶ</span>
+                    <button type="button" id="closeScaleBtn" aria-label="鍵盤を閉じる">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="scale-keys">
+                    <button type="button" class="scale-key" data-pitch="C4" aria-pressed="true">ド</button>
+                    <button type="button" class="scale-key" data-pitch="D4" aria-pressed="false">レ</button>
+                    <button type="button" class="scale-key" data-pitch="E4" aria-pressed="false">ミ</button>
+                    <button type="button" class="scale-key" data-pitch="F4" aria-pressed="false">ファ</button>
+                    <button type="button" class="scale-key" data-pitch="G4" aria-pressed="false">ソ</button>
+                    <button type="button" class="scale-key" data-pitch="A4" aria-pressed="false">ラ</button>
+                    <button type="button" class="scale-key" data-pitch="B4" aria-pressed="false">シ</button>
+                </div>
+            </div>
+            <div class="record-controls" hidden>
+                <button type="button" id="playBtn" class="rhythm-pad" disabled>
+                    <i class="fa-solid fa-drum" aria-hidden="true"></i>リズムを刻む
+                </button>
+                <button type="button" id="endBtn" disabled>
+                    <i class="fa-solid fa-circle-stop" aria-hidden="true"></i>終了
+                </button>
+            </div>
+        </div>
+    </div>
+    <template id="rhythm-item-template">
+        <li>
+            <span class="avatarName"></span>
+            <div class="chat-body">
+                <div class="chat-mainRow">
+                    <button type="button" class="playSavedBtn" aria-label="リズムを再生">
+                        <span class="rhythm-line" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="deleteRhythmBtn" aria-label="リズムを削除">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="chat-meta">
+                    <span class="postName"></span>
+                    <span class="timeStamp"></span>
+                </div>
+            </div>
+        </li>
+    </template>
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+    <script src="js/firebase-cloud.js"></script>
+    <script src="js/music.js"></script>
+</body>
+
+</html>

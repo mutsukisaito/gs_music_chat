@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInWithGoogle() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function validRhythm(post) {
+      let fields = ['ownerUid', 'nickname', 'createdAt', 'notes'];
+      return post.keys().hasAll(fields)
+        && post.keys().hasOnly(fields)
+        && post.ownerUid == request.auth.uid
+        && post.nickname is string
+        && post.nickname.size() > 0
+        && post.nickname.size() <= 120
+        && post.createdAt == request.time
+        && post.notes is list
+        && post.notes.size() >= 1
+        && post.notes.size() <= 100;
+    }
+
+    match /rhythms/{rhythmId} {
+      // 一覧の取得は1回につき100件まで。書き換えは許可しない
+      allow list: if signedInWithGoogle()
+        && request.query.limit != null
+        && request.query.limit <= 100;
+      allow create: if signedInWithGoogle() && validRhythm(request.resource.data);
+      allow delete: if signedInWithGoogle() && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

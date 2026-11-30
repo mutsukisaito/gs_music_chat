@@ -1,0 +1,545 @@
+/* 共通要素 */
+:root {
+    --color-primary: #0842a0;
+    --color-background: #FAF9F6;
+    --color-primary-pressed: #1459c7;
+    --color-orange: #ff8c00;
+    --color-yellow: #ffd700;
+    --color-gray-200: #e2e8f0;
+    --color-gray-500: #64748b;
+    --color-gray-600: #475569;
+    --color-gray-900: #0f172a;
+    --color-white: #ffffff;
+    --color-text: #333;
+    --color-subtext: #666;
+    --color-avatar-1: #FF6347;
+    --color-avatar-2: #FC8EAC;
+    --color-avatar-3: #FA8072;
+    --color-avatar-4: #FFC512;
+    --color-avatar-5: #762F07;
+    --color-avatar-6: #00A86B;
+    --color-avatar-7: #38A1DB;
+    --color-avatar-8: #6A5ACD;
+    --color-avatar-9: #7851A9;
+    --color-avatar-10: #71797E;
+    --text-xs: clamp(0.75rem, 1.5vw, 0.8125rem);
+    /* 約12px〜13px */
+    --text-sm: clamp(0.875rem, 1.8vw, 0.9375rem);
+    /* 約14px〜15px */
+    --text-base: clamp(0.95rem, 2vw, 1rem);
+    /* 約15px〜16px */
+    --text-lg: clamp(1.125rem, 2.5vw, 1.25rem);
+    /* 約18px〜20px */
+    --text-xl: clamp(1.25rem, 3vw, 1.5rem);
+    /* 約20px〜24px */
+}
+
+/* reset */
+/* box-sizingを統一 */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* デフォルトの余白をリセット（ダイアログ等は除外） */
+*:not(dialog) {
+    margin: 0;
+}
+
+/* スマホの横向き時などに文字サイズが勝手に拡大されるのを防ぐ */
+html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+}
+
+/* bodyの基本設定（行間・フォント描画・高さ） */
+body {
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-size: var(--color-text);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+}
+
+/* メディア要素のはみ出し防止＆ブロック化 */
+img,
+picture,
+video,
+canvas,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+/* フォーム部品にフォント設定を継承させる */
+input,
+button,
+textarea,
+select {
+    font: inherit;
+}
+
+/* 長い単語やURLの枠外はみ出し防止 */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    overflow-wrap: break-word;
+}
+
+/* テキストの折り返しを美しくする（最新CSS機能） */
+p {
+    text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    text-wrap: balance;
+}
+
+/* クラスなしのリストのみマーカーを消す（アクセシビリティ配慮） */
+ul[class],
+ol[class] {
+    list-style: none;
+    padding: 0;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px;
+    background: var(--color-background);
+    & h1{
+        font-size: var(--text-lg);
+        color: var(--color-avatar-8);
+    }
+}
+
+header .account-name {
+    font-size: var(--text-xs);
+    color: var(--color-subtext);
+}
+
+.account-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.account-controls button {
+    flex-shrink: 0;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 999px;
+    padding: 0.35rem 0.6rem;
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-size: var(--text-xs);
+    cursor: pointer;
+}
+
+#cloudStatus,
+#emptyRhythms {
+    padding: 0.25rem 0.625rem;
+    color: var(--color-subtext);
+    font-size: var(--text-xs);
+}
+
+/* chat用コンポーネント */
+.chat-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+}
+
+#chat-area {
+    width: 100%;
+}
+
+.chat-feed {
+    width: 100%;
+    /* padding: 10px 10px 110px 10px; */
+}
+
+#chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 10px calc(175px + env(safe-area-inset-bottom)) 10px;
+}
+
+#chat-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.avatarName {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-avatar, var(--color-avatar-1));
+    color: var(--color-white);
+}
+
+/* 一覧の投稿順で10色を繰り返す */
+#chat-list > li:nth-child(10n + 1) {
+    --color-avatar: var(--color-avatar-1);
+}
+
+#chat-list > li:nth-child(10n + 2) {
+    --color-avatar: var(--color-avatar-2);
+}
+
+#chat-list > li:nth-child(10n + 3) {
+    --color-avatar: var(--color-avatar-3);
+}
+
+#chat-list > li:nth-child(10n + 4) {
+    --color-avatar: var(--color-avatar-4);
+}
+
+#chat-list > li:nth-child(10n + 5) {
+    --color-avatar: var(--color-avatar-5);
+}
+
+#chat-list > li:nth-child(10n + 6) {
+    --color-avatar: var(--color-avatar-6);
+}
+
+#chat-list > li:nth-child(10n + 7) {
+    --color-avatar: var(--color-avatar-7);
+}
+
+#chat-list > li:nth-child(10n + 8) {
+    --color-avatar: var(--color-avatar-8);
+}
+
+#chat-list > li:nth-child(10n + 9) {
+    --color-avatar: var(--color-avatar-9);
+}
+
+#chat-list > li:nth-child(10n) {
+    --color-avatar: var(--color-avatar-10);
+}
+
+.chat-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.chat-mainRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* 削除ボタン以外のボタン（playSavedBtn など）にも共通の見た目をあてる場合 */
+#chat-list button {
+    flex: none;
+    padding: 0.65rem 1.1rem;
+    border: 0;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.playSavedBtn {
+    max-width: 100%;
+    overflow-x: auto;
+    /* リズムがすごく長いときも枠からはみ出さない */
+}
+
+.deleteRhythmBtn {
+    margin-left: auto;
+    /* 右寄せ */
+    flex-shrink: 0;
+}
+
+.chat-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* nickname と dateText の間の余白 */
+    font-size: var(--text-xs);
+    color: var(--color-subtext);
+}
+
+.postName {
+    font-weight: 600;
+}
+
+.chat-composer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    padding: 0 clamp(0.75rem, 3vw, 1.5rem) env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-gray-200);
+    background: var(--color-white);
+}
+
+.chat-composer:has(.record-controls:not([hidden])) {
+    border-top: 0;
+    background: transparent;
+}
+
+.idle-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: min(100%, 20rem);
+    margin-inline: auto;
+    padding: 0.625rem 0;
+}
+
+.chat-composer [hidden] {
+    display: none;
+}
+
+.chat-composer button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.125rem;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.idle-controls button {
+    gap: clamp(0.25rem, 2vw, 0.55rem);
+    padding-inline: clamp(0.35rem, 2vw, 0.65rem);
+    white-space: nowrap;
+}
+
+#scaleBtn {
+    border: 1px solid var(--color-gray-200);
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+}
+
+#scaleBtn i {
+    font-size: 1.25rem;
+}
+
+.scale-picker {
+    width: min(100%, 21rem);
+    margin-inline: auto;
+    padding: 0.375rem 0 1.625rem;
+}
+
+.scale-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-subtext);
+    font-size: var(--text-sm);
+}
+
+#closeScaleBtn {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 1.35rem;
+}
+
+.scale-keys {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.chat-composer .scale-key {
+    position: relative;
+    align-items: flex-end;
+    min-height: 4.5rem;
+    padding: 0.5rem 0.125rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0 0 0.625rem 0.625rem;
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+}
+
+.scale-key[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+/* 黒鍵は見た目だけに使い、選べる音は白鍵の7音に限定する */
+.scale-key:is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(5), :nth-child(6))::after {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -1px;
+    inset-inline-end: -33%;
+    width: 66%;
+    height: 1.875rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+    background: var(--color-subtext);
+    pointer-events: none;
+    content: "";
+}
+
+.rhythm-pad {
+    touch-action: none;
+    user-select: none;
+}
+
+#practiceBtn {
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    border: 2px solid currentColor;
+}
+
+#practiceBtn i {
+    font-size: 1.4rem;
+}
+
+#practiceBtn:not(:disabled):is(:active, .is-pressed) {
+    background-color: var(--color-primary-pressed);
+    color: var(--color-white);
+}
+
+.record-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.5rem, 4vw, 1.125rem);
+    padding-bottom: 0.875rem;
+}
+
+#playBtn {
+    grid-column: 2;
+    flex-direction: column;
+    gap: 0.875rem;
+    width: clamp(7rem, 41.2vw, 10.125rem);
+    aspect-ratio: 1;
+    font-size: var(--text-sm);
+    box-shadow: 0 8px 22px rgb(8 66 160 / 18%);
+    transition: background-color 100ms ease, box-shadow 100ms ease, transform 100ms ease;
+}
+
+#playBtn i {
+    font-size: clamp(2.5rem, 16vw, 4rem);
+}
+
+#playBtn:not(:disabled):is(:active, .is-pressed) {
+    background-color: var(--color-primary-pressed);
+    box-shadow: 0 2px 5px rgb(8 66 160 / 45%);
+    transform: translateY(4px);
+}
+
+#endBtn {
+    justify-self: start;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: clamp(3.25rem, 18.3vw, 4.5rem);
+    aspect-ratio: 1;
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 19%);
+}
+
+#endBtn i {
+    font-size: 1.625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #playBtn {
+        transition: none;
+    }
+}
+
+/* チャット一覧（#chat-list）の再生ボタン：リズムの線を表示するボタン */
+#chat-list .playSavedBtn {
+    flex: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 14px;
+    background: var(--color-white);
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rhythm-line {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5em;
+    vertical-align: middle;
+}
+
+.rhythm-note {
+    flex: none;
+    width: calc(var(--note-length) * 0.4em);
+    height: 0.15em;
+    margin-inline-end: calc(var(--note-gap) * 0.27em);
+    border-radius: 999px;
+    background-color: currentColor;
+}
+
+/* チャット一覧の削除ボタン */
+#chat-list .deleteRhythmBtn {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--color-gray-500);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 再生中の見た目（一覧の再生ボタンが鳴っているとき） */
+#chat-list .playSavedBtn.is-playing {
+    opacity: 1;
+    border-color: var(--color-orange);
+    background-color: var(--color-orange);
+    color: var(--color-white);
+    outline: 2px solid var(--color-yellow);
+}
+
+/* 非活性状態は最後にまとめて指定するとわかりやすい */
+.chat-composer button:disabled,
+#chat-list button:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
