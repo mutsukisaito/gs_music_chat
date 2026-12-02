@@ -258,26 +258,20 @@ header .account-name {
 }
 
 .chat-mainRow {
-    display: flex;
+    /* 削除ボタンの列を先に確保し、残りの幅を吹き出しに使う */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
+    contain: inline-size;
 }
 
 /* 削除ボタン以外のボタン（playSavedBtn など）にも共通の見た目をあてる場合 */
 #chat-list button {
-    flex: none;
     padding: 0.65rem 1.1rem;
     border: 0;
     border-radius: 20px;
     font-weight: 600;
     cursor: pointer;
-}
-
-.deleteRhythmBtn {
-    margin-left: auto;
-    /* 右寄せ */
-    flex-shrink: 0;
 }
 
 .chat-meta {
@@ -490,10 +484,11 @@ header .account-name {
 #chat-list .playSavedBtn {
     /* 削除ボタンの幅を残し、長いリズムは吹き出しの中で折り返す */
     appearance: none;
-    display: flex;
-    flex: 0 1 auto;
+    display: block;
+    justify-self: start;
     min-width: 0;
     max-width: 100%;
+    overflow: hidden;
     padding: 0.55rem 1rem;
     border: 1px solid var(--color-gray-200);
     border-radius: 14px;
@@ -507,8 +502,7 @@ header .account-name {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    min-width: 0;
-    max-width: 100%;
+    width: 100%;
     row-gap: 0.85em;
     min-height: 1.5em;
     padding-block: 0.675em;
@@ -525,8 +519,8 @@ header .account-name {
 
 /* チャット一覧の削除ボタン */
 #chat-list .deleteRhythmBtn {
-    margin-left: auto;
-    flex-shrink: 0;
+    grid-column: 2;
+    margin-inline-start: 8px;
     padding: 0.45rem 0.75rem;
     border-radius: 12px;
     background: transparent;
