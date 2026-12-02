@@ -54,6 +54,8 @@ html {
     /* 横方向のはみ出しと、画面端をドラッグしたときの横揺れを防ぐ */
     overflow-x: clip;
     overscroll-behavior-x: none;
+    /* ページ上のタッチ操作は縦スクロールだけにする */
+    touch-action: pan-y;
 }
 
 /* bodyの基本設定（行間・フォント描画・高さ） */
