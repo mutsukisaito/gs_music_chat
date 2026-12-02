@@ -33,10 +33,8 @@ const googleAuthErrorMessages = {
 
 // 待機・録音準備・録音・再生・音階選択は同時に行わないので、状態を1つの変数で管理する
 let mode = "idle";
-let recordStartTime = 0;
-let recordingTimer = null;
-// 録音中だけ使う配列。ボタンを離すたびに音の情報を1件追加する
-let recordedNotes = [];
+// 1回の録音に必要な時刻・タイマー・音・ログイン情報をまとめる
+let recording = null;
 let activePad = null;
 
 let selectedPitch = "C4";
@@ -49,7 +47,6 @@ let cloudState = location.protocol === "file:" ? "local" : "checking";
 // cloud は firebase-cloud.js が返す、認証や投稿を操作するためのオブジェクト
 let cloud = null;
 let cloudUser = null;
-let recordingUser = null;
 let cloudAuthBusy = false;
 // Firestore から受け取った最新の共有投稿。ローカル保存分は別に読み込む
 let sharedRhythms = [];
@@ -381,7 +378,7 @@ $scaleKeys.on("click", async function () {
 $("#startRecBtn").on("click", async function () {
     if (this.disabled || mode !== "idle") { return; }
     finishPadPress(false);
-    recordingUser = cloudUser;
+    const userAtStart = cloudUser;
     setMode("startingRecording");
 
     try {
@@ -393,10 +390,13 @@ $("#startRecBtn").on("click", async function () {
         return;
     }
 
-    recordedNotes = [];
-    recordStartTime = performance.now();
+    recording = {
+        userAtStart,
+        startedAt: performance.now(),
+        notes: [],
+        timer: setTimeout(finishRecording, recordingLimitMs)
+    };
     setMode("recording");
-    recordingTimer = setTimeout(finishRecording, recordingLimitMs);
     $("#playBtn")[0].focus();
 });
 
@@ -409,7 +409,7 @@ $("#startRecBtn").on("click", async function () {
  */
 async function startPadPress(button, input, isTouch = false) {
     const startedAt = performance.now();
-    if (mode === "recording" && startedAt - recordStartTime >= recordingLimitMs) {
+    if (recording && startedAt - recording.startedAt >= recordingLimitMs) {
         finishRecording();
         return;
     }
@@ -426,7 +426,7 @@ async function startPadPress(button, input, isTouch = false) {
     button.classList.add("is-pressed");
 
     try {
-        if (mode !== "recording") {
+        if (!recording) {
             await Tone.start();
         }
         // 音声の準備中にボタンを離した場合、後から音が鳴らないようにする
@@ -456,13 +456,13 @@ function finishPadPress(saveNote) {
         synth.triggerRelease();
     }
 
-    if (saveNote && mode === "recording" && press.sounding && press.button.id === "playBtn") {
-        // 2分に達したとき押したままの音は、録音の上限までを保存する
-        const startTime = press.startedAt - recordStartTime;
-        const endTime = Math.min(performance.now() - recordStartTime, recordingLimitMs);
-        if (endTime > startTime) {
-            recordedNotes.push({ pitch: press.pitch, startTime, duration: endTime - startTime });
-        }
+    if (!saveNote || !recording || !press.sounding || press.button.id !== "playBtn") { return; }
+
+    // 2分に達したとき押したままの音は、録音の上限までを保存する
+    const startTime = press.startedAt - recording.startedAt;
+    const endTime = Math.min(performance.now() - recording.startedAt, recordingLimitMs);
+    if (endTime > startTime) {
+        recording.notes.push({ pitch: press.pitch, startTime, duration: endTime - startTime });
     }
 }
 
@@ -519,17 +519,13 @@ $(window).on("blur", function () {
  * @returns {Promise<void>} ローカル保存または共有投稿の処理が終わると完了する
  */
 async function finishRecording() {
-    if (mode !== "recording") { return; }
+    if (!recording) { return; }
 
-    clearTimeout(recordingTimer);
-    recordingTimer = null;
-    // まだ押している音も録音に含め、保存の前に状態を戻して二重保存を防ぐ
+    clearTimeout(recording.timer);
+    // 最後の音を加えてから録音を閉じる。終了ボタンを連打しても同じ録音は保存しない
     finishPadPress(true);
-    // 今回の配列は notes に取っておき、次の録音には新しい空の配列を使う
-    const notes = recordedNotes;
-    const userAtStart = recordingUser;
-    recordedNotes = [];
-    recordingUser = null;
+    const { notes, userAtStart } = recording;
+    recording = null;
 
     setMode("idle");
     $("#startRecBtn")[0].focus();
