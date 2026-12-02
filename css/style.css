@@ -485,12 +485,10 @@ header .account-name {
 
 /* チャット一覧（#chat-list）の再生ボタン：リズムの線を表示するボタン */
 #chat-list .playSavedBtn {
-    /* 長いリズムは、削除ボタンの分を空けて再生ボタンの中でスクロールする */
+    /* 削除ボタンの幅を残し、長いリズムは吹き出しの中で折り返す */
     flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
-    overscroll-behavior-x: none;
     padding: 0.55rem 1rem;
     border: 1px solid var(--color-gray-200);
     border-radius: 14px;
@@ -503,7 +501,11 @@ header .account-name {
 .rhythm-line {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+    row-gap: 0.85em;
     min-height: 1.5em;
+    padding-block: 0.675em;
     vertical-align: middle;
 }
 
