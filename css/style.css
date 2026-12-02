@@ -412,6 +412,7 @@ header .account-name {
 .rhythm-pad {
     touch-action: none;
     user-select: none;
+    -webkit-touch-callout: none;
 }
 
 #practiceBtn {
@@ -424,7 +425,7 @@ header .account-name {
     font-size: 1.4rem;
 }
 
-#practiceBtn:not(:disabled):is(:active, .is-pressed) {
+#practiceBtn:not(:disabled).is-pressed {
     background-color: var(--color-primary-pressed);
     color: var(--color-white);
 }
@@ -452,7 +453,7 @@ header .account-name {
     font-size: clamp(2.5rem, 16vw, 4rem);
 }
 
-#playBtn:not(:disabled):is(:active, .is-pressed) {
+#playBtn:not(:disabled).is-pressed {
     background-color: var(--color-primary-pressed);
     box-shadow: 0 2px 5px rgb(8 66 160 / 45%);
     transform: translateY(4px);

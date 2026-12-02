@@ -404,9 +404,10 @@ $("#startRecBtn").on("click", async function () {
  * 練習と録音で共通の処理。押した時刻と音階を記録し、音を鳴らす。
  * @param {HTMLButtonElement} button 実際に押されたボタン
  * @param {number|string} input ポインターの ID、または押したキーの文字列
+ * @param {boolean} [isTouch=false] 画面を指で押した操作かどうか
  * @returns {Promise<void>} 音を鳴らす処理の完了。保存用の音データはボタンを離したときに作る
  */
-async function startPadPress(button, input) {
+async function startPadPress(button, input, isTouch = false) {
     const startedAt = performance.now();
     if (mode === "recording" && startedAt - recordStartTime >= recordingLimitMs) {
         finishRecording();
@@ -416,6 +417,7 @@ async function startPadPress(button, input) {
     const press = {
         button,
         input,
+        isTouch,
         pitch: selectedPitch,
         startedAt,
         sounding: false
@@ -469,15 +471,28 @@ $(".rhythm-pad")
     .on("pointerdown", function (event) {
         if (this.disabled || activePad || event.button !== 0) { return; }
 
-        const { pointerId } = event.originalEvent;
+        const { pointerId, pointerType } = event.originalEvent;
         // ボタンの外で指を離しても、その操作をこのボタンで受け取る
         this.setPointerCapture(pointerId);
-        startPadPress(this, pointerId);
+        startPadPress(this, pointerId, pointerType === "touch");
     })
     .on("pointerup pointercancel lostpointercapture", function (event) {
         if (activePad?.button === this && activePad.input === event.originalEvent.pointerId) {
             finishPadPress(event.type === "pointerup");
         }
+    })
+    .on("touchend touchcancel", function (event) {
+        if (!activePad?.isTouch || activePad.button !== this) { return; }
+
+        // 長押しの終了を pointerup で受け取れない場合も、指が離れたら解除する
+        const stillTouched = Array.from(event.originalEvent.touches)
+            .some(touch => this.contains(touch.target));
+        if (!stillTouched) {
+            finishPadPress(event.type === "touchend");
+        }
+    })
+    .on("contextmenu", function (event) {
+        event.preventDefault();
     })
     .on("keydown keyup", function (event) {
         if (event.key !== " " && event.key !== "Enter") { return; }
